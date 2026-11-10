@@ -1952,9 +1952,9 @@ app.modules['std:http'] = function () {
 
 
 
-// Copyright © 2015-2024 Oleksandr Kukhtin. All rights reserved.
+// Copyright © 2015-2026 Oleksandr Kukhtin. All rights reserved.
 
-/*20210502-7773*/
+/*20261110-7984*/
 /* services/accel.js */
 
 app.modules['std:accel'] = function () {
@@ -2029,7 +2029,7 @@ app.modules['std:accel'] = function () {
 			return;
 		}
 		let elem1 = _elems[found];
-		elem1.handlers.shift();
+		elem1.handlers = elem1.handlers.filter(x => x.key !== key);
 		if (!elem1.handlers.length)
 			_elems.splice(found, 1);
 		setListeners();
