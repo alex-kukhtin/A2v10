@@ -1,6 +1,6 @@
 ﻿// Copyright © 2015-2026 Oleksandr Kukhtin. All rights reserved.
 
-/*20261004-7986*/
+/*20261209-7989*/
 // components/selector.js
 
 (function selector_component() {
@@ -20,10 +20,11 @@
 <div :class="cssClass2()"  :test-id="testId">
 	<label v-if="hasLabel"><span v-text="label"/><slot name="hint"/><slot name="link"></slot></label>
 	<div class="input-group">
-		<div v-if="isCombo" class="selector-combo" :class="colorClass" @click.stop.prevent="open"><span tabindex="-1" class="select-text" v-text="valueText" @keydown="keyDown" ref="xcombo"/></div>
+		<div v-if="isCombo" class="selector-combo" :class="colorClass" @click.stop.prevent="open"><span tabindex="-1" class="select-text" v-text="valueText" @keydown="keyDown" ref="xcombo"
+			role="combobox" :aria-label="label" :aria-expanded="String(isOpen)"/></div>
 		<input v-focus v-model="query" :class="[inputClass, colorClass]" :placeholder="placeholder" v-else
 			@input="debouncedUpdate" @blur.stop="blur" @keydown="keyDown" @keyup="keyUp" ref="input" 
-			:readonly="disabled" @click="clickInput($event)" :tabindex="tabIndex"/>
+			:readonly="disabled" @click="clickInput($event)" :tabindex="tabIndex" :aria-label="label"/>
 		<slot></slot>
 		<a class="selector-open" href="" @click.stop.prevent="open" v-if="caret"><span class="caret"></span></a>
 		<a class="selector-clear" href="" @click.stop.prevent="clear" v-if="clearVisible" tabindex="-1">&#x2715</a>
@@ -31,15 +32,16 @@
 		<div class="selector-pane" v-if="isOpen" ref="pane" :class="paneClass">
 			<div class="selector-body" :style="bodyStyle">
 				<slot name="pane" :items="items" :is-item-active="isItemActive2" :item-name="itemName" :hit="hit" :max-chars="maxChars" :line-clamp="lineClamp" :slotStyle="slotStyle">
-					<ul class="selector-ul">
+					<ul class="selector-ul" role="listbox">
 						<li @mousedown.prevent="hit(itm)" :class="{'active': isItemActive(itmIndex)}"
-							v-for="(itm, itmIndex) in items" :key="itmIndex">
+							v-for="(itm, itmIndex) in items" :key="itmIndex"
+							role="option" :aria-selected="String(isItemActive(itmIndex))" :aria-label="itemName(itm)">
 							<span :style="itemStyle(itm)" :class="itemClass(itm, itmIndex)" :title="itemTitle(itm)" v-text="itemName(itm)"></span>
 						</li>
 					</ul>
 				</slot>
 			</div>
-			<a v-if='canNew' class="create-elem a2-hyperlink a2-inline" @mousedown.stop.prevent="doNew()"><i class="ico ico-plus"/> <span v-text="newText"></span></a>
+			<a v-if='canNew' class="create-elem a2-hyperlink a2-inline" role="button" @mousedown.stop.prevent="doNew()"><i class="ico ico-plus"/> <span v-text="newText"></span></a>
 		</div>
 		<div class="selector-pane" v-if="isOpenNew" @click.stop.prevent="dummy">
 			<slot name="new-pane"></slot>

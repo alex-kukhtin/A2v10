@@ -5749,9 +5749,9 @@ Vue.component('validator-control', {
     }
 });
 */
-// Copyright © 2015-2024 Oleksandr Kukhtin. All rights reserved.
+// Copyright © 2015-2026 Oleksandr Kukhtin. All rights reserved.
 
-/*20241223-7973*/
+/*20261209-7989*/
 /*components/textbox.js*/
 
 /* password-- fake fields are a workaround for chrome autofill getting the wrong fields -->*/
@@ -5766,7 +5766,7 @@ Vue.component('validator-control', {
 	<label v-if="hasLabel"><span v-text="label"/><slot name="hint"/><slot name="link"></slot></label>
 	<div class="input-group">
 		<input v-if="password" type="text" class="fake-pwd-field" tabindex="-1"/>
-		<input ref="input" :type="controlType" v-focus :autocomplete="autocompleteText"
+		<input ref="input" :type="controlType" v-focus :autocomplete="autocompleteText" :aria-label="label"
 			v-bind:value="modelValue" 
 				v-on:change="onChange($event.target.value)" 
 				v-on:input="onInput($event.target.value)"
@@ -5787,7 +5787,7 @@ Vue.component('validator-control', {
 		`<div :class="cssClass()" :test-id="testId">
 	<label v-if="hasLabel"><span v-text="label"/><slot name="hint"/><slot name="link"></slot></label>
 	<div class="input-group">
-		<textarea ref="input" v-focus v-auto-size="autoSize" v-bind:value="modelValue2" :style="areaStyle"
+		<textarea ref="input" v-focus v-auto-size="autoSize" v-bind:value="modelValue2" :style="areaStyle" :aria-label="label"
 			v-on:change="onChange($event.target.value)" 
 			v-on:input="onInput($event.target.value)"
 			v-on:keypress="onKey($event)"
@@ -6084,9 +6084,9 @@ Vue.component('validator-control', {
 	});
 })();
 
-// Copyright © 2015-2024 Oleksandr Kukhtin. All rights reserved.
+// Copyright © 2015-2026 Oleksandr Kukhtin. All rights reserved.
 
-/*20240909-7971*/
+/*20261209-7989*/
 /*components/combobox.js */
 
 (function () {
@@ -6101,7 +6101,7 @@ Vue.component('validator-control', {
 			<div v-text="getWrapText()" class="select-text" ref="wrap" :class="wrapClass"/>
 			<span class="caret"/>
 		</div>
-		<select v-focus v-model="cmbValue" :disabled="disabled" :tabindex="tabIndex" ref="sel" :title="getWrapText()">
+		<select v-focus v-model="cmbValue" :disabled="disabled" :tabindex="tabIndex" ref="sel" :title="getWrapText()" :aria-label="label">
 			<slot>
 				<optgroup v-for="(grp, grpIndex) in itemsSourceGroup" :key="grpIndex" v-if="groupby"
 					:label="grp.name">
@@ -6411,9 +6411,9 @@ Vue.component('validator-control', {
 		}
 	});
 })();
-// Copyright © 2015-2025 Oleksandr Kukhtin. All rights reserved.
+// Copyright © 2015-2026 Oleksandr Kukhtin. All rights reserved.
 
-// 20251001-7985
+// 20261209-7989
 // components/datepicker.js
 
 (function () {
@@ -6434,7 +6434,7 @@ Vue.component('validator-control', {
 <div :class="cssClass2()" class="date-picker" :test-id="testId">
 	<label v-if="hasLabel"><span v-text="label"/><slot name="hint"/><slot name="link"></slot></label>
 	<div class="input-group"  @click="clickInput($event)">
-		<input v-focus v-model.lazy="model" v-if="!isMonth" :class="inputClass" :readonly="inputDisabled"/>
+		<input v-focus v-model.lazy="model" v-if="!isMonth" :class="inputClass" :readonly="inputDisabled" :aria-label="label"/>
 		<div class="month-wrapper" v-if=isMonth v-text=model></div>
 		<a href @click.stop.prevent="toggle($event)" tabindex="-1"><i class="ico ico-calendar"></i></a>
 		<a href v-if="clearVisible" @click.stop.prevent="clear($event)" tabindex="-1">✕</a>
@@ -7040,9 +7040,9 @@ Vue.component('validator-control', {
 		}
 	});
 })();
-// Copyright © 2015-2023 Oleksandr Kukhtin. All rights reserved.
+// Copyright © 2015-2026 Oleksandr Kukhtin. All rights reserved.
 
-// 20240107-7955
+// 20261209-7989
 // components/periodpicker.js
 
 
@@ -7065,11 +7065,12 @@ Vue.component('validator-control', {
 <div class="control-group period-picker" @click.stop.prevent="toggle($event)" :class="{open: isOpen, disabled: disabled}">
 	<label v-if="hasLabel"><span v-text="label"/><slot name="hint"/></label>
 	<div class="input-group">
-		<span class="period-text" v-text="text" :class="inputClass" :tabindex="tabIndex"/>
+		<span class="period-text" v-text="text" :class="inputClass" :tabindex="tabIndex"
+			role="combobox" :aria-label="label" :aria-expanded="String(isOpen)" aria-haspopup="dialog"/>
 		<span class="caret"/>
 		<div class="calendar period-pane" v-if="isOpen" @click.stop.prevent="dummy">
 			<ul class="period-menu" style="grid-area: 1 / 1 / span 2 / auto">
-				<li v-for='(mi, ix) in menu' :key="ix" :class="{active: isSelectedMenu(mi.key)}"><a v-text='mi.name' @click.stop.prevent="selectMenu(mi.key)"></a></li>
+				<li v-for='(mi, ix) in menu' :key="ix" :class="{active: isSelectedMenu(mi.key)}"><a v-text='mi.name' href="" @click.stop.prevent="selectMenu(mi.key)"></a></li>
 			</ul>
 			<a2-calendar style="grid-area: 1 / 2" :show-today="false" pos="left" :model="prevModelDate" 
 				:set-month="setMonth" :set-day="setDay" :get-day-class="dayClass" :hover="mouseHover"/>
@@ -7294,7 +7295,7 @@ Vue.component('validator-control', {
 
 // Copyright © 2015-2026 Oleksandr Kukhtin. All rights reserved.
 
-/*20261004-7986*/
+/*20261209-7989*/
 // components/selector.js
 
 (function selector_component() {
@@ -7314,10 +7315,11 @@ Vue.component('validator-control', {
 <div :class="cssClass2()"  :test-id="testId">
 	<label v-if="hasLabel"><span v-text="label"/><slot name="hint"/><slot name="link"></slot></label>
 	<div class="input-group">
-		<div v-if="isCombo" class="selector-combo" :class="colorClass" @click.stop.prevent="open"><span tabindex="-1" class="select-text" v-text="valueText" @keydown="keyDown" ref="xcombo"/></div>
+		<div v-if="isCombo" class="selector-combo" :class="colorClass" @click.stop.prevent="open"><span tabindex="-1" class="select-text" v-text="valueText" @keydown="keyDown" ref="xcombo"
+			role="combobox" :aria-label="label" :aria-expanded="String(isOpen)"/></div>
 		<input v-focus v-model="query" :class="[inputClass, colorClass]" :placeholder="placeholder" v-else
 			@input="debouncedUpdate" @blur.stop="blur" @keydown="keyDown" @keyup="keyUp" ref="input" 
-			:readonly="disabled" @click="clickInput($event)" :tabindex="tabIndex"/>
+			:readonly="disabled" @click="clickInput($event)" :tabindex="tabIndex" :aria-label="label"/>
 		<slot></slot>
 		<a class="selector-open" href="" @click.stop.prevent="open" v-if="caret"><span class="caret"></span></a>
 		<a class="selector-clear" href="" @click.stop.prevent="clear" v-if="clearVisible" tabindex="-1">&#x2715</a>
@@ -7325,15 +7327,16 @@ Vue.component('validator-control', {
 		<div class="selector-pane" v-if="isOpen" ref="pane" :class="paneClass">
 			<div class="selector-body" :style="bodyStyle">
 				<slot name="pane" :items="items" :is-item-active="isItemActive2" :item-name="itemName" :hit="hit" :max-chars="maxChars" :line-clamp="lineClamp" :slotStyle="slotStyle">
-					<ul class="selector-ul">
+					<ul class="selector-ul" role="listbox">
 						<li @mousedown.prevent="hit(itm)" :class="{'active': isItemActive(itmIndex)}"
-							v-for="(itm, itmIndex) in items" :key="itmIndex">
+							v-for="(itm, itmIndex) in items" :key="itmIndex"
+							role="option" :aria-selected="String(isItemActive(itmIndex))" :aria-label="itemName(itm)">
 							<span :style="itemStyle(itm)" :class="itemClass(itm, itmIndex)" :title="itemTitle(itm)" v-text="itemName(itm)"></span>
 						</li>
 					</ul>
 				</slot>
 			</div>
-			<a v-if='canNew' class="create-elem a2-hyperlink a2-inline" @mousedown.stop.prevent="doNew()"><i class="ico ico-plus"/> <span v-text="newText"></span></a>
+			<a v-if='canNew' class="create-elem a2-hyperlink a2-inline" role="button" @mousedown.stop.prevent="doNew()"><i class="ico ico-plus"/> <span v-text="newText"></span></a>
 		</div>
 		<div class="selector-pane" v-if="isOpenNew" @click.stop.prevent="dummy">
 			<slot name="new-pane"></slot>
