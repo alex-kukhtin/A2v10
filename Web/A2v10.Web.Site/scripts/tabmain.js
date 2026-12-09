@@ -6611,9 +6611,9 @@ Vue.component('validator-control', {
 	});
 })();
 
-// Copyright © 2015-2024 Oleksandr Kukhtin. All rights reserved.
+// Copyright © 2015-2026 Oleksandr Kukhtin. All rights reserved.
 
-// 20240154-7954
+// 20261209-7989
 // components/timepicker.js
 
 
@@ -6642,7 +6642,7 @@ Vue.component('validator-control', {
 <thead><tr><th colspan="6" v-text="locale.$Hours">Години</th></tr></thead>
 <tbody>
 	<tr v-for="row in hours">
-		<td v-for="h in row" :class="getHourClass(h)"><a @click.stop.prevent="clickHours(h)" v-text="h"/></td>
+		<td v-for="h in row" :class="getHourClass(h)"><a href="" @click.stop.prevent="clickHours(h)" v-text="h"/></td>
 	</tr>	
 </tbody></table>
 <div class="divider"/>
@@ -6650,7 +6650,7 @@ Vue.component('validator-control', {
 <thead><tr><th colspan="3" v-text="locale.$Minutes">Хвилини</th></tr></thead>
 <tbody>
 	<tr v-for="row in minutes">
-		<td v-for="m in row" :class="getMinuteClass(m)"><a @click.stop.prevent="clickMinutes(m)" v-text="m"/></td>
+		<td v-for="m in row" :class="getMinuteClass(m)"><a href="" @click.stop.prevent="clickMinutes(m)" v-text="m"/></td>
 	</tr>	
 </tbody></table>
 </div>
@@ -6711,7 +6711,7 @@ Vue.component('validator-control', {
 <div :class="cssClass2()" class="date-picker">
 	<label v-if="hasLabel"><span v-text="label"/><slot name="hint"/><slot name="link"></slot></label>
 	<div class="input-group">
-		<input v-focus v-model.lazy="model" :class="inputClass" :disabled="inputDisabled"/>
+		<input v-focus v-model.lazy="model" :class="inputClass" :disabled="inputDisabled" :aria-label="label"/>
 		<a href @click.stop.prevent="toggle($event)"><i class="ico ico-waiting-outline"></i></a>
 		<validator :invalid="invalid" :errors="errors" :options="validatorOptions"></validator>
 		<div class="calendar" v-if="isOpen">
@@ -6817,9 +6817,9 @@ Vue.component('validator-control', {
 	});
 })();
 
-// Copyright © 2019-2023 Oleksandr Kukhtin. All rights reserved.
+// Copyright © 2019-2026 Oleksandr Kukhtin. All rights reserved.
 
-// 20230122-7916
+// 20261209-7989
 // components/colorpicker.js*/
 
 (function () {
@@ -6832,14 +6832,15 @@ Vue.component('validator-control', {
 	<label v-if="hasLabel"><span v-text="label"/><slot name="hint"/><slot name="link"></slot></label>
 	<div class="input-group">
 		<div v-focus tabindex="0" @click.stop.prevent="toggle"
-				@keydown="keydown" class="color-picker-wrapper">
+				@keydown="keydown" class="color-picker-wrapper"
+				role="combobox" :aria-label="label" :aria-expanded="String(isOpen)">
 			<span class="tag-label" :class="cmbValue" v-text="text"/>
 			<span class="caret"/>
 		</div>
 		<validator :invalid="invalid" :errors="errors" :options="validatorOptions"></validator>
 		<div class="color-picker-pane" v-show="isOpen">
-			<div class="color-picker-list">
-				<span class="tag-label" :class="itm" @mousedown.prevent="hit(itm)"
+			<div class="color-picker-list" role="listbox">
+				<span class="tag-label" :class="itm" @mousedown.prevent="hit(itm)" role="option" :aria-label="itm"
 					v-for="(itm, ix) in items" :key="ix" v-text="text">
 				</span>
 			</div>
@@ -6929,7 +6930,7 @@ Vue.component('validator-control', {
 })();
 // Copyright © 2019-2026 Oleksandr Kukhtin. All rights reserved.
 
-// 20261010-7969
+// 20261209-7989
 // components/colorcombobox.js*/
 
 (function () {
@@ -6944,14 +6945,15 @@ Vue.component('validator-control', {
 	<label v-if="hasLabel"><span v-text="label"/><slot name="hint"/><slot name="link"></slot></label>
 	<div class="input-group">
 		<div v-focus tabindex="0" @click.stop.prevent="toggle"
-				@keydown="keydown" class="color-picker-wrapper">
+				@keydown="keydown" class="color-picker-wrapper"
+				role="combobox" :aria-label="label" :aria-expanded="String(isOpen)">
 			<span class="tag-label" :class="color" v-text="text"/>
 			<span class="caret"/>
 		</div>
 		<validator :invalid="invalid" :errors="errors" :options="validatorOptions"></validator>
 		<div class="color-picker-pane" v-show="isOpen">
-			<div class="color-picker-list">
-				<span class="tag-label" :class="itemClass(itm)" @mousedown.prevent="hit(itm)"
+			<div class="color-picker-list" role="listbox">
+				<span class="tag-label" :class="itemClass(itm)" @mousedown.prevent="hit(itm)" role="option" :aria-label="itemText(itm)"
 					v-for="(itm, ix) in itemsSource" :key="ix" v-text="itemText(itm)">
 				</span>
 			</div>
@@ -12331,9 +12333,9 @@ Vue.component('a2-panel', {
 	});
 
 })();
-// Copyright © 2022-2024 Olekdsandr Kukhtin. All rights reserved.
+// Copyright © 2022-2026 Oleksandr Kukhtin. All rights reserved.
 
-// 20240128-7959
+// 20261209-7989
 // components/treegrid.js
 
 (function () {
@@ -12358,7 +12360,7 @@ Vue.component('a2-panel', {
 		<slot name="header" v-bind:that="that"></slot>
 	</tr></thead>
 	<tbody ref="pane">
-		<tr v-for="(itm, ix) in rows" :class="rowClass(itm)" 
+		<tr v-for="(itm, ix) in rows" :class="rowClass(itm)" :aria-current="itm.elem.$selected ? 'true' : null"
 				@click.stop="select(itm)" v-on:dblclick.prevent="dblClick($event, itm)">
 			<td class="c-m" v-if=isMarkCell :class="rowMarkClass(itm)"></td>
 			<slot name="row" v-bind:itm="itm.elem" v-bind:that="that"></slot>
@@ -12888,14 +12890,15 @@ Vue.component('a2-panel', {
 })();
 // Copyright © 2019-2026 Oleksandr Kukhtin. All rights reserved.
 
-// 20260828-7985
+// 20261209-7989
 // components/tagscontrol.js*/
 
 (function () {
 	const template = `
 <div class="tags-control" :class="cssClass()" :test-id="testId">
 	<label v-if="hasLabel"><span v-text="label"/><slot name="hint"/><slot name="link"></slot></label>
-	<div class="input-group" :class="{focus: isOpen}" @click.stop.prevent="toggle">
+	<div class="input-group" :class="{focus: isOpen}" @click.stop.prevent="toggle"
+		role="combobox" :aria-label="label" :aria-expanded="String(isOpen)">
 		<ul class="tags-items" v-if="hasItems">
 			<li v-for="(itm, ix) in value" :key="ix" class="tag-body tag-md-close" :class="tagColor(itm)">
 				<span v-text="tagName(itm)" :title="tagTitle(itm)"/>
@@ -12904,8 +12907,8 @@ Vue.component('a2-panel', {
 		</ul>
 		<div class="tags-placeholder" v-else v-text="placeholder"></div>
 		<div class="tags-pane" v-if=isOpen>
-			<ul class="tags-pane-items">
-				<li v-for="(itm, ix) in actualItemsSource" :key="ix" class="tag-body tag-md" :class="tagColor(itm)"
+			<ul class="tags-pane-items" role="listbox">
+				<li v-for="(itm, ix) in actualItemsSource" :key="ix" class="tag-body tag-md" :class="tagColor(itm)" role="option" :aria-label="tagName(itm)"
 					@click.stop.prevent="addTag(itm)">
 					<span v-text="tagName(itm)" :title="tagTitle(itm)"/>
 				</li>
@@ -12929,7 +12932,8 @@ Vue.component('a2-panel', {
 	const templateFilter = `
 <div class="tags-control" :class="cssClass()" :test-id="testId">
 	<label v-if="hasLabel"><span v-text="label"/><slot name="hint"/><slot name="link"></slot></label>
-	<div class="input-group" :class="{focus: isOpen}" @click.stop.prevent="toggle">
+	<div class="input-group" :class="{focus: isOpen}" @click.stop.prevent="toggle"
+		role="combobox" :aria-label="label" :aria-expanded="String(isOpen)">
 		<ul class="tags-items" v-if="hasItems">
 			<li v-for="(itm, ix) in valueList" :key="ix" class="tag-body tag-md-close" :class="tagColor(itm)">
 				<span v-text="tagName(itm)" :title="tagTitle(itm)"/>
@@ -12938,8 +12942,8 @@ Vue.component('a2-panel', {
 		</ul>
 		<div class="tags-placeholder" v-else v-text="placeholder"></div>
 		<div class="tags-pane" v-if=isOpen>
-			<ul class="tags-pane-items">
-				<li v-for="(itm, ix) in actualItemsSource" :key="ix" class="tag-body tag-md" :class="tagColor(itm)"
+			<ul class="tags-pane-items" role="listbox">
+				<li v-for="(itm, ix) in actualItemsSource" :key="ix" class="tag-body tag-md" :class="tagColor(itm)" role="option" :aria-label="tagName(itm)"
 						@click.stop.prevent="addTag(itm)">
 					<span v-text="tagName(itm)" :title="tagTitle(itm)" />
 				</li>

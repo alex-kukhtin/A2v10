@@ -1,6 +1,6 @@
-﻿// Copyright © 2022-2024 Olekdsandr Kukhtin. All rights reserved.
+﻿// Copyright © 2022-2026 Oleksandr Kukhtin. All rights reserved.
 
-// 20240128-7959
+// 20261209-7989
 // components/treegrid.js
 
 (function () {
@@ -25,7 +25,7 @@
 		<slot name="header" v-bind:that="that"></slot>
 	</tr></thead>
 	<tbody ref="pane">
-		<tr v-for="(itm, ix) in rows" :class="rowClass(itm)" 
+		<tr v-for="(itm, ix) in rows" :class="rowClass(itm)" :aria-current="itm.elem.$selected ? 'true' : null"
 				@click.stop="select(itm)" v-on:dblclick.prevent="dblClick($event, itm)">
 			<td class="c-m" v-if=isMarkCell :class="rowMarkClass(itm)"></td>
 			<slot name="row" v-bind:itm="itm.elem" v-bind:that="that"></slot>

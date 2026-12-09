@@ -1,13 +1,14 @@
 ﻿// Copyright © 2019-2026 Oleksandr Kukhtin. All rights reserved.
 
-// 20260828-7985
+// 20261209-7989
 // components/tagscontrol.js*/
 
 (function () {
 	const template = `
 <div class="tags-control" :class="cssClass()" :test-id="testId">
 	<label v-if="hasLabel"><span v-text="label"/><slot name="hint"/><slot name="link"></slot></label>
-	<div class="input-group" :class="{focus: isOpen}" @click.stop.prevent="toggle">
+	<div class="input-group" :class="{focus: isOpen}" @click.stop.prevent="toggle"
+		role="combobox" :aria-label="label" :aria-expanded="String(isOpen)">
 		<ul class="tags-items" v-if="hasItems">
 			<li v-for="(itm, ix) in value" :key="ix" class="tag-body tag-md-close" :class="tagColor(itm)">
 				<span v-text="tagName(itm)" :title="tagTitle(itm)"/>
@@ -16,8 +17,8 @@
 		</ul>
 		<div class="tags-placeholder" v-else v-text="placeholder"></div>
 		<div class="tags-pane" v-if=isOpen>
-			<ul class="tags-pane-items">
-				<li v-for="(itm, ix) in actualItemsSource" :key="ix" class="tag-body tag-md" :class="tagColor(itm)"
+			<ul class="tags-pane-items" role="listbox">
+				<li v-for="(itm, ix) in actualItemsSource" :key="ix" class="tag-body tag-md" :class="tagColor(itm)" role="option" :aria-label="tagName(itm)"
 					@click.stop.prevent="addTag(itm)">
 					<span v-text="tagName(itm)" :title="tagTitle(itm)"/>
 				</li>
@@ -41,7 +42,8 @@
 	const templateFilter = `
 <div class="tags-control" :class="cssClass()" :test-id="testId">
 	<label v-if="hasLabel"><span v-text="label"/><slot name="hint"/><slot name="link"></slot></label>
-	<div class="input-group" :class="{focus: isOpen}" @click.stop.prevent="toggle">
+	<div class="input-group" :class="{focus: isOpen}" @click.stop.prevent="toggle"
+		role="combobox" :aria-label="label" :aria-expanded="String(isOpen)">
 		<ul class="tags-items" v-if="hasItems">
 			<li v-for="(itm, ix) in valueList" :key="ix" class="tag-body tag-md-close" :class="tagColor(itm)">
 				<span v-text="tagName(itm)" :title="tagTitle(itm)"/>
@@ -50,8 +52,8 @@
 		</ul>
 		<div class="tags-placeholder" v-else v-text="placeholder"></div>
 		<div class="tags-pane" v-if=isOpen>
-			<ul class="tags-pane-items">
-				<li v-for="(itm, ix) in actualItemsSource" :key="ix" class="tag-body tag-md" :class="tagColor(itm)"
+			<ul class="tags-pane-items" role="listbox">
+				<li v-for="(itm, ix) in actualItemsSource" :key="ix" class="tag-body tag-md" :class="tagColor(itm)" role="option" :aria-label="tagName(itm)"
 						@click.stop.prevent="addTag(itm)">
 					<span v-text="tagName(itm)" :title="tagTitle(itm)" />
 				</li>

@@ -6586,9 +6586,9 @@ Vue.component('validator-control', {
 	});
 })();
 
-// Copyright © 2015-2024 Oleksandr Kukhtin. All rights reserved.
+// Copyright © 2015-2026 Oleksandr Kukhtin. All rights reserved.
 
-// 20240154-7954
+// 20261209-7989
 // components/timepicker.js
 
 
@@ -6617,7 +6617,7 @@ Vue.component('validator-control', {
 <thead><tr><th colspan="6" v-text="locale.$Hours">Години</th></tr></thead>
 <tbody>
 	<tr v-for="row in hours">
-		<td v-for="h in row" :class="getHourClass(h)"><a @click.stop.prevent="clickHours(h)" v-text="h"/></td>
+		<td v-for="h in row" :class="getHourClass(h)"><a href="" @click.stop.prevent="clickHours(h)" v-text="h"/></td>
 	</tr>	
 </tbody></table>
 <div class="divider"/>
@@ -6625,7 +6625,7 @@ Vue.component('validator-control', {
 <thead><tr><th colspan="3" v-text="locale.$Minutes">Хвилини</th></tr></thead>
 <tbody>
 	<tr v-for="row in minutes">
-		<td v-for="m in row" :class="getMinuteClass(m)"><a @click.stop.prevent="clickMinutes(m)" v-text="m"/></td>
+		<td v-for="m in row" :class="getMinuteClass(m)"><a href="" @click.stop.prevent="clickMinutes(m)" v-text="m"/></td>
 	</tr>	
 </tbody></table>
 </div>
@@ -6686,7 +6686,7 @@ Vue.component('validator-control', {
 <div :class="cssClass2()" class="date-picker">
 	<label v-if="hasLabel"><span v-text="label"/><slot name="hint"/><slot name="link"></slot></label>
 	<div class="input-group">
-		<input v-focus v-model.lazy="model" :class="inputClass" :disabled="inputDisabled"/>
+		<input v-focus v-model.lazy="model" :class="inputClass" :disabled="inputDisabled" :aria-label="label"/>
 		<a href @click.stop.prevent="toggle($event)"><i class="ico ico-waiting-outline"></i></a>
 		<validator :invalid="invalid" :errors="errors" :options="validatorOptions"></validator>
 		<div class="calendar" v-if="isOpen">
