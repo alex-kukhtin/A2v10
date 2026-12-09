@@ -78,7 +78,7 @@
 	 */
 	const dataGridRowTemplate = `
 <tr @click="rowSelect(row)" :class="rowClass()" v-on:dblclick.prevent="doDblClick" ref="tr" @mousedown="mouseDown(row)"
-	:aria-current="_itemActive ? 'true' : null">
+	:aria-current="ariaCurrent">
 	<td v-if="isMarkCell" class="marker">
 		<div :class="markClass"></div>
 	</td>
@@ -469,6 +469,10 @@
 			},
 			_itemActive() {
 				return this.isItemActive ? this.isItemActive(this.index, this.row) : !!this.row.$selected;
+			},
+			// Vue 3 does not expose names starting with _ to a template
+			ariaCurrent() {
+				return this._itemActive ? 'true' : null;
 			}
 		},
 		watch: {
