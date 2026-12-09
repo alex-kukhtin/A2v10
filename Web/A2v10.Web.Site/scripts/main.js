@@ -7767,7 +7767,7 @@ Vue.component('validator-control', {
 })();
 // Copyright © 2015-2026 Oleksandr Kukhtin. All rights reserved.
 
-// 20260111-7985
+// 20261209-7989
 // components/datagrid.js*/
 
 (function () {
@@ -7844,7 +7844,8 @@ Vue.component('validator-control', {
 	@mousedown.prevent???? зачем то было???
 	 */
 	const dataGridRowTemplate = `
-<tr @click="rowSelect(row)" :class="rowClass()" v-on:dblclick.prevent="doDblClick" ref="tr" @mousedown="mouseDown(row)">
+<tr @click="rowSelect(row)" :class="rowClass()" v-on:dblclick.prevent="doDblClick" ref="tr" @mousedown="mouseDown(row)"
+	:aria-current="_itemActive ? 'true' : null">
 	<td v-if="isMarkCell" class="marker">
 		<div :class="markClass"></div>
 	</td>
@@ -7869,11 +7870,12 @@ Vue.component('validator-control', {
 		<i :class="\'ico ico-\' + icon" v-if="icon"></i>
      */
 	const dataGridColumnTemplate = `
-<th :class="cssClass" @click.prevent="doSort">
+<th :class="cssClass" @click.prevent="doSort" :aria-sort="ariaSort">
 	<div class="h-fill" v-if="fixedHeader" v-text="headerText">
 	</div>
 	<div class="h-holder">
-		<slot><label v-if=checkAll class="like-checkbox" :class="checkAllClass" @click=doCheckAll><span></span></label>
+		<slot><label v-if=checkAll class="like-checkbox" :class="checkAllClass" @click=doCheckAll
+			role="checkbox" :aria-checked="checkAllAria" :aria-label="checkAllLabel"><span></span></label>
 			<span v-else v-text="headerText"></span>
 		</slot>
 	</div>
@@ -7943,6 +7945,18 @@ Vue.component('validator-control', {
 			},
 			classAlign() {
 				return this.align !== 'left' ? (' text-' + this.align).toLowerCase() : '';
+			},
+			// aria-sort: none only where a click would sort; a column that cannot sort carries no attribute
+			ariaSort() {
+				if (!this.isSortable)
+					return null;
+				return eqlower(this.dir, 'asc') ? 'ascending' : eqlower(this.dir, 'desc') ? 'descending' : 'none';
+			},
+			checkAllAria() {
+				return ['false', 'true', 'mixed'][this.$parent.$checkAllState(this.checkAll)];
+			},
+			checkAllLabel() {
+				return locale.$SelectAll;
 			},
 			checkAllClass() {
 				let state = this.$parent.$checkAllState(this.checkAll);

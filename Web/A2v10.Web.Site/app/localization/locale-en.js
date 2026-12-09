@@ -64,6 +64,7 @@
 		$CurrYear: 'Сurrent year',
 		$PrevYear: 'Previous year',
 		$AllPeriodData: 'For all time',
+		$SelectAll: 'Select all',
 		$CustomPeriod: 'Custom',
 		$Hours: 'Hours',
 		$Minutes: 'Minutes',

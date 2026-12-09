@@ -62,6 +62,7 @@
 		$CurrQuart: 'Bieżący kwartał',
 		$YearToDate: 'Od początku roku',
 		$AllPeriodData: 'Przez cały okres',
+		$SelectAll: 'Zaznacz wszystko',
 		$CurrYear: 'W tym roku',
 		$PrevYear: 'Ostatni rok',
 		$CustomPeriod: 'Dowolnie',

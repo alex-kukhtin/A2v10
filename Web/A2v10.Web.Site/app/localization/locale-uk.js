@@ -64,6 +64,7 @@
 		$CurrYear: 'Поточний рік',
 		$PrevYear: 'Попередній рік',
 		$AllPeriodData: 'За весь час',
+		$SelectAll: 'Вибрати все',
 		$CustomPeriod: 'Довільно',
 		$Hours: 'Години',
 		$Minutes: 'Хвилини',

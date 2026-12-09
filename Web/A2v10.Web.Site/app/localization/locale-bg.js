@@ -57,6 +57,7 @@
 		$CurrQuart: 'Текущо тримесечие',
 		$YearToDate: 'От началото на годината',
 		$AllPeriodData: 'За целия период',
+		$SelectAll: 'Избери всички',
 		$CurrYear: 'Текуща година',
 		$PrevYear: 'Предходна година',
 		$CustomPeriod: 'Произволен период',
