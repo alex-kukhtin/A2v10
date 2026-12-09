@@ -1,12 +1,13 @@
-﻿// Copyright © 2015-2019 Oleksandr Kukhtin. All rights reserved.
+﻿// Copyright © 2015-2026 Oleksandr Kukhtin. All rights reserved.
 
-// 20190309-7488
+// 20261209-7989
 // components/panel.js
 
 Vue.component('a2-panel', {
 	template:
 `<div :class="cssClass" :test-id="testId">
-	<div class="panel-header" @click.prevent="toggle" v-if="!noHeader">
+	<div class="panel-header" @click.prevent="toggle" v-if="!noHeader"
+		:role="collapsible ? 'button' : null" :aria-expanded="collapsible ? String(expanded) : null" :tabindex="collapsible ? 0 : null">
 		<slot name='header'></slot>
 		<span v-if="collapsible" class="ico panel-collapse-handle"></span>
 	</div>
