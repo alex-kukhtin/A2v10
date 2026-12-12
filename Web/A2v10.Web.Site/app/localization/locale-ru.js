@@ -61,6 +61,7 @@
 		$PrevQuart: 'Предыдущий квартал',
 		$CurrQuart: 'Текущий квартал',
 		$YearToDate: 'C начала года',
+		$All: 'все',
 		$AllPeriodData: 'За все время',
 		$SelectAll: 'Выбрать все',
 		$CurrYear: 'Текущий год',

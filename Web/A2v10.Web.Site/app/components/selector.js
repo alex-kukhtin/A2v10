@@ -33,6 +33,7 @@
 			<div class="selector-body" :style="bodyStyle">
 				<slot name="pane" :items="items" :is-item-active="isItemActive2" :item-name="itemName" :hit="hit" :max-chars="maxChars" :line-clamp="lineClamp" :slotStyle="slotStyle">
 					<ul class="selector-ul" role="listbox">
+						<li v-if="allVisible" @mousedown.prevent="clear" role="option" :aria-selected="String(isAll)"><span v-text="allText"></span></li>
 						<li @mousedown.prevent="hit(itm)" :class="{'active': isItemActive(itmIndex)}"
 							v-for="(itm, itmIndex) in items" :key="itmIndex"
 							role="option" :aria-selected="String(isItemActive(itmIndex))" :aria-label="itemName(itm)">
@@ -94,6 +95,8 @@
 		computed: {
 			valueText() {
 				if (!this.item) return '';
+				if (this.allVisible && this.isAll)
+					return this.allText;
 				if (this.hasText) {
 					let el = this.item[this.prop];
 					if (el.$isEmpty)
@@ -173,6 +176,23 @@
 			},
 			isCombo() {
 				return this.mode === 'combo-box' || this.mode === 'hyperlink';
+			},
+			// useAll in a combo mode: "all" is the first item of the list and the text of the empty value;
+			// in the input mode it is reached by erasing the text, as before
+			allVisible() {
+				return this.useAll && this.isCombo;
+			},
+			allText() {
+				return this.placeholder || locale.$All;
+			},
+			isAll() {
+				let el = this.item ? this.item[this.prop] : null;
+				return !el || el.Id === -1 || el.$isEmpty === true;
+			},
+			// the value is the holder's own object only when the holder is a model element;
+			// a plain holder (a CollectionView's filter) keeps a reference to someone's row: replaced, never merged into or emptied
+			ownsValue() {
+				return !!(this.item && this.item._meta_);
 			}
 		},
 		watch: {
@@ -344,7 +364,7 @@
 						this.hitfunc.call(this.item.$root, itm, this.item, this.prop);
 						return;
 					}
-					if (obj && obj.$merge)
+					if (obj && obj.$merge && this.ownsValue)
 						obj.$merge(itm, true /*fire*/);
 					else if (utils.isNumber(obj))
 						this.item[this.prop] = itm.$id;
@@ -358,6 +378,10 @@
 				this.isOpenNew = false;
 				let obj = this.item[this.prop];
 				if (!obj) return;
+				if (!this.ownsValue) {
+					platform.set(this.item, this.prop, null);
+					return;
+				}
 				if (this.useAll) {
 					obj.Id = -1;
 					obj.Name = '';

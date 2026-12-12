@@ -63,6 +63,7 @@
 		$YearToDate: 'Desde principios de año',
 		$CurrYear: 'Año actual',
 		$PrevYear: 'Año anterior',
+		$All: 'todos',
 		$AllPeriodData: 'Para todos los tiempos',
 		$SelectAll: 'Seleccionar todo',
 		$CustomPeriod: 'Arbitrario',

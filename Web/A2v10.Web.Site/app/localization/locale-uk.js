@@ -63,6 +63,7 @@
 		$YearToDate: 'З початку року',
 		$CurrYear: 'Поточний рік',
 		$PrevYear: 'Попередній рік',
+		$All: 'усі',
 		$AllPeriodData: 'За весь час',
 		$SelectAll: 'Вибрати все',
 		$CustomPeriod: 'Довільно',

@@ -20,7 +20,7 @@
 	Vue.component('a2-period-picker', {
 		extends: baseControl,
 		template: `
-<div class="control-group period-picker" @click.stop.prevent="toggle($event)" :class="{open: isOpen, disabled: disabled}">
+<div class="control-group period-picker" @click.stop.prevent="toggle($event)" :class="{open: isOpen, disabled: disabled, 'has-value': hasValue}">
 	<label v-if="hasLabel"><span v-text="label"/><slot name="hint"/></label>
 	<div class="input-group">
 		<span class="period-text" v-text="text" :class="inputClass" :tabindex="tabIndex"
@@ -92,6 +92,11 @@
 				if (!uPeriod.isPeriod(period))
 					console.error('PeriodPicker. Value is not a Period');
 				return period;
+			},
+			// a period is a value always; empty is "all time"
+			hasValue() {
+				if (!this.highlight) return false;
+				return !this.period.isAllData();
 			},
 			prevModelDate() {
 				return du.add(this.modelDate, -1, 'month');
