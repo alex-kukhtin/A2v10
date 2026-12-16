@@ -202,7 +202,7 @@ app.modules['std:const'] = function () {
 
 // Copyright © 2015-2026 Oleksandr Kukhtin. All rights reserved.
 
-// 20260305-7985
+// 20261216-7989
 // services/utils.js
 
 app.modules['std:utils'] = function () {
@@ -235,6 +235,12 @@ app.modules['std:utils'] = function () {
 	let numFormatCache = {};
 
 	const zeroDate = new Date(0, 0, 1, 0, 0, 0, 0);
+
+	// sanitize; above the return: a const below it is never initialized
+	// what may stay in v-html: a tag of the list, with class, and a link's href
+	const sanitizeAllowedTags = new Set(['b', 'i', 'u', 'strong', 'em', 'br', 'p', 'span', 'div', 'ul', 'ol', 'li', 'a']);
+	// removed with their content: their text is code or markup, not words for the reader
+	const sanitizeDroppedTags = new Set(['script', 'style', 'iframe', 'object', 'embed', 'template', 'noscript']);
 
 	return {
 		isArray: Array.isArray,
@@ -925,10 +931,38 @@ app.modules['std:utils'] = function () {
 		return t1 - t2;
 	}
 
+	// relative or http(s): javascript:, data:, vbscript: never
+	function sanitizeSafeHref(v) {
+		return /^(https?:|\/|\.|#|[^:]*$)/i.test(v.trim());
+	}
+
+	function sanitizeNode(node) {
+		for (let ch of Array.from(node.childNodes)) {
+			if (ch.nodeType === Node.TEXT_NODE) continue;
+			if (ch.nodeType !== Node.ELEMENT_NODE || sanitizeDroppedTags.has(ch.localName)) {
+				ch.remove();
+				continue;
+			}
+			sanitizeNode(ch);
+			if (!sanitizeAllowedTags.has(ch.localName)) {
+				ch.replaceWith(...ch.childNodes);
+				continue;
+			}
+			for (let a of Array.from(ch.attributes)) {
+				if (a.name === 'class') continue;
+				if (a.name === 'href' && ch.localName === 'a' && sanitizeSafeHref(a.value)) continue;
+				ch.removeAttribute(a.name);
+			}
+		}
+	}
+
+	// DOMParser builds an inert document: no script runs, no onerror fires, no image loads
 	function sanitize(text) {
-		let t = '' + text || '';
-		return t.replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '')
-			.replace(/<iframe\b[^<]*(?:(?!<\/iframe>)<[^<]*)*<\/iframe>/gi, '');
+		if (text === null || text === undefined)
+			return '';
+		let doc = new DOMParser().parseFromString('' + text, 'text/html');
+		sanitizeNode(doc.body);
+		return doc.body.innerHTML;
 	}
 
 	function splitPath(path) {
