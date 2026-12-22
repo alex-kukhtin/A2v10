@@ -7361,7 +7361,7 @@ Vue.component('validator-control', {
 
 // Copyright © 2015-2026 Oleksandr Kukhtin. All rights reserved.
 
-/*20261209-7989*/
+/*20261222-7989*/
 // components/selector.js
 
 (function selector_component() {
@@ -7435,6 +7435,7 @@ Vue.component('validator-control', {
 			caret: Boolean,
 			hasClear: Boolean,
 			useAll: Boolean,
+			allItem: Boolean,
 			mode: String,
 			fetchCommand: String,
 			fetchCommandData: Object,
@@ -7460,7 +7461,7 @@ Vue.component('validator-control', {
 					return this.allText;
 				if (this.hasText) {
 					let el = this.item[this.prop];
-					if (el.$isEmpty)
+					if (el && el.$isEmpty)
 						return this.textItem[this.textProp];
 				}
 				let el = this.item[this.prop];
@@ -7481,10 +7482,10 @@ Vue.component('validator-control', {
 				return !!this.createNew;
 			},
 			clearVisible() {
-				if (!this.hasClear) return false;
+				if (!this.hasClear || !this.item) return false;
 				let to = this.item[this.prop];
 				if (!to) return false;
-				if (this.useAll && to.Id === -1) return false;
+				if (this.useAll && to.Id == -1) return false;
 				if (utils.isDefined(to.$isEmpty))
 					return !to.$isEmpty;
 				return !utils.isPlainObjectEmpty(to);
@@ -7530,6 +7531,7 @@ Vue.component('validator-control', {
 			debouncedUpdate() {
 				let delay = this.delay || DEFAULT_DELAY;
 				return utils.debounce(() => {
+					if (document.activeElement !== this.$refs.input) return; // left before the delay
 					this.current = -1;
 					this.filter = this.query;
 					this.update();
@@ -7538,29 +7540,33 @@ Vue.component('validator-control', {
 			isCombo() {
 				return this.mode === 'combo-box' || this.mode === 'hyperlink';
 			},
-			// useAll in a combo mode: "all" is the first item of the list and the text of the empty value;
-			// in the input mode it is reached by erasing the text, as before
+			// in a combo mode "all" is the first item of the list and the text of the empty value; in the input mode it is reached
+			// by erasing the text. allItem (a chip) shows the item only: what the reset writes, Id = -1 or null, is useAll's
 			allVisible() {
-				return this.useAll && this.isCombo;
+				return (this.useAll || this.allItem) && this.isCombo;
 			},
 			allText() {
 				return this.placeholder || locale.$All;
 			},
 			isAll() {
 				let el = this.item ? this.item[this.prop] : null;
-				return !el || el.Id === -1 || el.$isEmpty === true;
+				return !el || el.Id === null || el.Id == -1 || el.$isEmpty === true; // '-1' from the url
 			},
 			// the value is the holder's own object only when the holder is a model element;
 			// a plain holder (a CollectionView's filter) keeps a reference to someone's row: replaced, never merged into or emptied
 			ownsValue() {
 				return !!(this.item && this.item._meta_);
+			},
+			// the controller to $invoke on: the holder's; a plain holder has none, so the page's. Never the value's: it may be null
+			viewModel() {
+				return this.item.$vm || this.$root;
 			}
 		},
 		watch: {
 			valueText(newVal) {
 				if (this.hasText) {
 					let el = this.item[this.prop];
-					if (!el.$isEmpty)
+					if (!el || !el.$isEmpty)
 						this.textItem[this.textProp] = ''; // clear text
 				}
 				this.query = this.valueText;
@@ -7615,6 +7621,8 @@ Vue.component('validator-control', {
 						to.$empty();
 					this.textItem[this.textProp] = text;
 				}
+				else if (text === '' && this.valueText !== '')
+					this.clear(); // erased and left before the delay
 				this.cancel();
 			},
 			open() {
@@ -7623,7 +7631,7 @@ Vue.component('validator-control', {
 					if (this.current != -1)
 						this.$nextTick(() => this.scrollIntoView());
 						//setTimeout(, 0);
-					this.doFetch(this.valueText, true);
+					this.doFetch(this.allVisible && this.isAll ? '' : this.valueText, true);
 					if (this.isCombo) {
 						let combo = this.$refs['xcombo'];
 						if (combo)
@@ -7669,11 +7677,12 @@ Vue.component('validator-control', {
 						event.preventDefault();
 						break;
 					case 13: // enter
-						if (this.current === -1) return;
+						if (!this.items[this.current]) return;
 						this.hit(this.items[this.current]);
 						break;
 					case 40: // down
 						event.preventDefault();
+						if (!this.items.length) return;
 						this.current += 1;
 						if (this.current >= this.items.length)
 							this.current = 0;
@@ -7682,6 +7691,7 @@ Vue.component('validator-control', {
 						break;
 					case 38: // up
 						event.preventDefault();
+						if (!this.items.length) return;
 						this.current -= 1;
 						if (this.current < 0)
 							this.current = this.items.length - 1;
@@ -7737,10 +7747,11 @@ Vue.component('validator-control', {
 				this.query = '';
 				this.isOpen = false;
 				this.isOpenNew = false;
+				this.current = -1;
 				let obj = this.item[this.prop];
 				if (!obj) return;
 				if (!this.ownsValue) {
-					platform.set(this.item, this.prop, null);
+					platform.set(this.item, this.prop, this.useAll ? { Id: -1, Name: '' } : null);
 					return;
 				}
 				if (this.useAll) {
@@ -7777,8 +7788,10 @@ Vue.component('validator-control', {
 			},
 			doFetch(text, all) {
 				if (this.itemsSource) {
-					if (!this.items.length)
+					if (this.items !== this.itemsSource) {
 						this.items = this.itemsSource;
+						this.current = -1;
+					}
 					let fi = -1;
 					let el = this.item[this.prop];
 					if (utils.isNumber(el))
@@ -7792,10 +7805,12 @@ Vue.component('validator-control', {
 					return;
 				}
 				this.loading = true;
+				let no = this._fetchNo = (this._fetchNo || 0) + 1;
 				let fData = this.fetchData(text, all);
 				if (fData.then) {
 					// promise
 					fData.then((result) => {
+						if (no !== this._fetchNo) return; // a newer request is on its way
 						this.loading = false;
 						// first property from result
 						let prop = Object.keys(result)[0];
@@ -7803,7 +7818,8 @@ Vue.component('validator-control', {
 						if (this.items.length)
 							this.current = 0;
 					}).catch(() => {
-						this.items = [];
+						if (no === this._fetchNo)
+							this.items = [];
 					});
 				} else {
 					if (utils.isArray(fData)) {
@@ -7817,10 +7833,11 @@ Vue.component('validator-control', {
 			},
 			fetchData(text, all) {
 				all = all || false;
-				let elem = this.item[this.prop];
-				if (elem && !('$vm' in elem)) {
+				// a delegate reaches the page by the $vm of its element: after clear() of a filter an empty object stands for null
+				let elem = this.item[this.prop] || {};
+				if (!('$vm' in elem)) {
 					// plain object hack
-					Object.defineProperty(elem, '$vm', { value: this.$root, writable: false, enumerable: false });
+					Object.defineProperty(elem, '$vm', { value: this.viewModel, writable: false, enumerable: false });
 				}
 				if (this.fetch) {
 					return this.fetch.call(this.item.$root, elem, text, all);
@@ -7829,7 +7846,7 @@ Vue.component('validator-control', {
 					let fc = this.fetchCommand.split('/');
 					let action = fc.pop();
 					let invokeArg = Object.assign({}, { Text: text }, this.fetchCommandData);
-					return elem.$vm.$invoke(action, invokeArg, fc.join('/'));
+					return this.viewModel.$invoke(action, invokeArg, fc.join('/'));
 				}
 				console.error('Selector. Fetch or Delegate not defined');
 			},
@@ -12266,9 +12283,9 @@ Vue.component('a2-panel', {
 	});
 })();
 
-// Copyright © 2015-2023 Oleksandr Kukhtin. All rights reserved.
+// Copyright © 2015-2026 Oleksandr Kukhtin. All rights reserved.
 
-// 20230511-7933
+// 20261218-7960
 // components/doctitleplain.js*/
 
 (function () {
@@ -12287,7 +12304,7 @@ Vue.component('a2-panel', {
 		},
 		methods: {
 			setTitle() {
-				eventBus.$emit('setdoctitle', this.pageTitle);
+				eventBus.$emit('setdoctitle', this.pageTitle, this.$root);
 			}
 		},
 		created() {
