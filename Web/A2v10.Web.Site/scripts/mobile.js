@@ -7255,12 +7255,18 @@ Vue.component('validator-control', {
 			},
 			debouncedUpdate() {
 				let delay = this.delay || DEFAULT_DELAY;
-				return utils.debounce(() => {
-					if (document.activeElement !== this.$refs.input) return; // left before the delay
+				let update = utils.debounce(() => {
+					if (!this._typed) return;
+					this._typed = false;
 					this.current = -1;
 					this.filter = this.query;
 					this.update();
 				}, delay);
+				// _typed: the text waits for its update; leaving, Esc, a pick or a reset before the delay takes it off
+				return () => {
+					this._typed = true;
+					update();
+				};
 			},
 			isCombo() {
 				return this.mode === 'combo-box' || this.mode === 'hyperlink';
@@ -7275,7 +7281,10 @@ Vue.component('validator-control', {
 			},
 			isAll() {
 				let el = this.item ? this.item[this.prop] : null;
-				return !el || el.Id === null || el.Id == -1 || el.$isEmpty === true; // '-1' from the url
+				if (!utils.isObjectExact(el))
+					return !el || el == -1;
+				// == : '-1' from the url; a plain value without Id is not sent by the CollectionView, so it is empty
+				return el.Id == -1 || el.$isEmpty === true || (!this.ownsValue && !el.Id);
 			},
 			// the value is the holder's own object only when the holder is a model element;
 			// a plain holder (a CollectionView's filter) keeps a reference to someone's row: replaced, never merged into or emptied
@@ -7346,7 +7355,7 @@ Vue.component('validator-control', {
 						to.$empty();
 					this.textItem[this.textProp] = text;
 				}
-				else if (text === '' && this.valueText !== '')
+				else if (this._typed && text === '')
 					this.clear(); // erased and left before the delay
 				this.cancel();
 			},
@@ -7370,6 +7379,7 @@ Vue.component('validator-control', {
 				this.isOpen = !this.isOpen;
 			},
 			cancel() {
+				this._typed = false;
 				this.query = this.valueText;
 				this.isOpen = false;
 			},
@@ -7450,6 +7460,7 @@ Vue.component('validator-control', {
 				return cls;
 			},
 			hit(itm) {
+				this._typed = false;
 				let obj = this.item[this.prop];
 				this.query = this.valueText;
 				this.isOpen = false;
@@ -7469,16 +7480,21 @@ Vue.component('validator-control', {
 				});
 			},
 			clear() {
+				this._typed = false;
 				this.query = '';
 				this.isOpen = false;
 				this.isOpenNew = false;
 				this.current = -1;
 				let obj = this.item[this.prop];
-				if (!obj) return;
 				if (!this.ownsValue) {
-					platform.set(this.item, this.prop, this.useAll ? { Id: -1, Name: '' } : null);
+					// under useAll "all" is a value, so it is written over null, too
+					if (utils.isNumber(obj))
+						this.item[this.prop] = this.useAll ? -1 : 0;
+					else
+						platform.set(this.item, this.prop, this.useAll ? { Id: -1, Name: '' } : null);
 					return;
 				}
+				if (!obj) return;
 				if (this.useAll) {
 					obj.Id = -1;
 					obj.Name = '';
